@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Contact us | Widgets Inc.</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 600px; margin: 2rem auto; }
+  .combo { position: relative; border: 1px solid #ccc; padding: 6px; cursor: pointer; }
+  .listbox { border: 1px solid #ccc; margin-top: 2px; }
+  .listbox[hidden] { display: none; }
+  [role=option] { padding: 4px 8px; }
+  [role=option][aria-selected=true] { background: #eef; }
+  .editor { border: 1px solid #ccc; min-height: 60px; padding: 6px; }
+  .hp-field { opacity: 0; position: absolute; top: 0; left: 0; height: 0; width: 0; z-index: -1; }
+</style>
+</head>
+<body>
+<h1>Contact us</h1>
+<form id="contact" onsubmit="event.preventDefault()">
+  <label for="cname">Your name</label>
+  <input id="cname" name="name">
+
+  <span id="country-label">Country</span>
+  <div id="country" class="combo" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="country-list" aria-labelledby="country-label" tabindex="0">
+    <span class="combo-value">Select a country</span>
+  </div>
+  <div id="country-list" class="listbox" role="listbox" hidden></div>
+
+  <span id="topic-label">Topic</span>
+  <div role="radiogroup" aria-labelledby="topic-label" id="topic">
+    <div role="radio" aria-checked="false" tabindex="0">Sales</div>
+    <div role="radio" aria-checked="false" tabindex="-1">Support</div>
+    <div role="radio" aria-checked="false" tabindex="-1">Press</div>
+  </div>
+
+  <span id="msg-label">Message</span>
+  <div id="message" class="editor" contenteditable="true" aria-labelledby="msg-label"></div>
+
+  <shadow-field id="shadow-host"></shadow-field>
+
+  <label class="hp-field" for="hp">Leave this field empty</label>
+  <input class="hp-field" id="hp" name="hp_email" tabindex="-1" autocomplete="off">
+
+  <button type="submit">Send message</button>
+</form>
+<script>
+  (function () {
+    // Shadow-DOM input, as many design systems ship.
+    var host = document.getElementById('shadow-host');
+    var root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<label for="sphone">Phone number</label><input id="sphone" name="phone" type="tel">';
+
+    // Combobox built from divs; options are rendered when it opens.
+    var countries = ['India', 'Indonesia', 'United States', 'United Kingdom'];
+    var combo = document.getElementById('country');
+    var list = document.getElementById('country-list');
+    function open() {
+      list.innerHTML = '';
+      countries.forEach(function (c) {
+        var o = document.createElement('div');
+        o.setAttribute('role', 'option');
+        o.setAttribute('aria-selected', 'false');
+        o.textContent = c;
+        o.addEventListener('mousedown', function (e) { e.preventDefault(); });
+        o.addEventListener('click', function () {
+          combo.querySelector('.combo-value').textContent = c;
+          list.querySelectorAll('[role=option]').forEach(function (x) { x.setAttribute('aria-selected', String(x === o)); });
+          combo.setAttribute('aria-expanded', 'false');
+          setTimeout(function () { list.hidden = true; }, 0);
+        });
+        list.appendChild(o);
+      });
+      list.hidden = false;
+      combo.setAttribute('aria-expanded', 'true');
+    }
+    combo.addEventListener('click', function () { if (list.hidden) open(); });
+
+    // ARIA radiogroup.
+    var radios = document.querySelectorAll('#topic [role=radio]');
+    radios.forEach(function (r) {
+      r.addEventListener('click', function () {
+        radios.forEach(function (x) { x.setAttribute('aria-checked', String(x === r)); });
+      });
+    });
+  })();
+</script>
+</body>
+</html>

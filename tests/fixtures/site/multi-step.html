@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student Admission Form 2027</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; }
+  .step[hidden] { display: none; }
+  label { display: block; margin-top: .6rem; }
+</style>
+</head>
+<body>
+<h1>Undergraduate admission</h1>
+<p id="progress">Step 1 of 3</p>
+<form id="wizard" onsubmit="event.preventDefault(); document.getElementById('done').hidden = false;">
+  <section class="step" data-step="1">
+    <h2>About you</h2>
+    <label>Full name <input name="full_name"></label>
+    <label>Email <input name="email" type="email"></label>
+    <label>Date of birth <input name="dob" type="date"></label>
+    <button type="button" class="next">Next</button>
+  </section>
+  <section class="step" data-step="2" hidden>
+    <h2>Academic record</h2>
+    <label>12th board percentage <input name="pct12"></label>
+    <label>School name <input name="school"></label>
+    <label>Father's name <input name="father"></label>
+    <button type="button" class="back">Back</button>
+    <button type="button" class="next">Continue</button>
+  </section>
+  <section class="step" data-step="3" hidden>
+    <h2>Programme choice</h2>
+    <label>Preferred programme
+      <select name="programme"><option value="">Select</option><option>Computer Science</option><option>Mechanical Engineering</option></select>
+    </label>
+    <label>Statement of purpose <textarea name="sop"></textarea></label>
+    <label><input type="checkbox" name="declare"> I declare that the information above is true</label>
+    <button type="button" class="back">Back</button>
+    <button type="submit">Submit application</button>
+  </section>
+</form>
+<p id="done" hidden>Thank you. Your application has been received.</p>
+<script>
+  (function () {
+    var current = 1;
+    function show(n) {
+      current = n;
+      document.querySelectorAll('.step').forEach(function (s) { s.hidden = Number(s.getAttribute('data-step')) !== n; });
+      document.getElementById('progress').textContent = 'Step ' + n + ' of 3';
+    }
+    document.querySelectorAll('.next').forEach(function (b) { b.addEventListener('click', function () { show(current + 1); }); });
+    document.querySelectorAll('.back').forEach(function (b) { b.addEventListener('click', function () { show(current - 1); }); });
+    window.__wizardShow = show;
+  })();
+</script>
+</body>
+</html>

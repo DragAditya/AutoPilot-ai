@@ -20,7 +20,7 @@ export default defineConfig({
     // The primary provider and Drive sync are known up front. Every other
     // origin (custom providers, learned APIs, documentation sites) is asked
     // for one origin at a time, when the user adds it.
-    host_permissions: ['https://generativelanguage.googleapis.com/*', 'https://www.googleapis.com/*'],
+    host_permissions: ['https://generativelanguage.googleapis.com/*', 'https://www.googleapis.com/*', 'https://oauth2.googleapis.com/*'],
     optional_host_permissions: ['https://*/*', 'http://localhost/*', 'http://127.0.0.1/*'],
     action: { default_title: 'AutoPilot AI' },
     content_security_policy: {

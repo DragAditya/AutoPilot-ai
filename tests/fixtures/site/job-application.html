@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apply: Senior Frontend Engineer | Northwind Careers</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 2rem auto; color: #1d1d1f; }
+  fieldset { border: 1px solid #ddd; margin: 1.2rem 0; padding: 1rem; }
+  .row { display: flex; flex-direction: column; margin-bottom: .8rem; }
+  .help { color: #666; font-size: 12px; }
+  .req { color: #c00; }
+  .visually-hidden-trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+</style>
+</head>
+<body>
+<h1>Senior Frontend Engineer</h1>
+<p>Join our product team. Please complete the job application below.</p>
+
+<form id="apply" action="/apply" method="post">
+  <fieldset>
+    <legend>Personal details</legend>
+    <div class="row"><label for="first">First name <span class="req">*</span></label><input id="first" name="first_name" required></div>
+    <div class="row"><label for="middle">Middle name</label><input id="middle" name="middle_name"></div>
+    <div class="row"><label for="last">Last name <span class="req">*</span></label><input id="last" name="last_name" required></div>
+    <div class="row"><label for="email">Email address</label><input id="email" name="email" type="email" required></div>
+    <div class="row"><label for="email2">Confirm email</label><input id="email2" name="email_confirm" type="email"></div>
+    <div class="row"><label for="phone">Mobile number</label><input id="phone" name="phone" type="tel" maxlength="10"><span class="help">10 digits, no country code</span></div>
+    <div class="row"><label for="dob">Date of birth</label><input id="dob" name="dob" placeholder="DD/MM/YYYY"></div>
+    <div class="row">
+      <span id="gender-label">Gender</span>
+      <div role="group" aria-labelledby="gender-label">
+        <label><input type="radio" name="gender" value="M"> Male</label>
+        <label><input type="radio" name="gender" value="F"> Female</label>
+        <label><input type="radio" name="gender" value="X"> Prefer not to say</label>
+      </div>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Address</legend>
+    <div class="row"><label for="addr1">Street address</label><input id="addr1" name="addr1" autocomplete="shipping address-line1"></div>
+    <div class="row"><label for="addr2">Apartment, suite</label><input id="addr2" name="addr2" autocomplete="shipping address-line2"></div>
+    <div class="row"><label for="city">City</label><input id="city" name="city" autocomplete="section-home address-level2"></div>
+    <div class="row"><label for="state">State</label><input id="state" name="state" autocomplete="address-level1"></div>
+    <div class="row"><label for="zip">PIN code</label><input id="zip" name="zip" autocomplete="postal-code" maxlength="6"></div>
+    <div class="row"><label for="country">Country</label>
+      <select id="country" name="country" autocomplete="country">
+        <option value="">Select country</option>
+        <option value="IN">India</option>
+        <option value="US">United States</option>
+        <option value="GB">United Kingdom</option>
+      </select>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Education</legend>
+    <div class="row"><label for="degree">Highest degree</label>
+      <select id="degree" name="degree">
+        <option value="">Choose…</option>
+        <option>B.Tech</option>
+        <option>M.Tech</option>
+        <option>MBA</option>
+      </select>
+    </div>
+    <div class="row"><label for="uni">University</label><input id="uni" name="university"></div>
+    <div class="row"><label for="pct">Percentage</label><input id="pct" name="percentage" type="number" step="0.01"></div>
+    <div class="row"><label for="gy">Graduation year</label><input id="gy" name="graduation_year" placeholder="YYYY"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Experience</legend>
+    <div class="row"><label for="yoe">Years of experience</label><input id="yoe" name="years_experience" type="number"></div>
+    <div class="row"><label for="li">LinkedIn profile</label><input id="li" name="linkedin" type="url"></div>
+    <div class="row"><label for="gh">GitHub URL</label><input id="gh" name="github" type="url"></div>
+    <div class="row"><label for="resume">Resume / CV</label><input id="resume" name="resume" type="file" accept=".pdf,.doc,.docx"></div>
+    <div class="row"><label for="why">Why do you want this job?</label><textarea id="why" name="why" maxlength="1000"></textarea></div>
+  </fieldset>
+
+  <div class="visually-hidden-trap" aria-hidden="true">
+    <label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off">
+  </div>
+
+  <div class="row"><label><input type="checkbox" name="terms" required> I agree to the terms and certify the information is accurate</label></div>
+  <button type="submit">Submit application</button>
+</form>
+</body>
+</html>

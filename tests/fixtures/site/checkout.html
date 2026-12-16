@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout | Example Store</title>
+<style> body { font-family: system-ui, sans-serif; max-width: 560px; margin: 2rem auto; } label { display:block; margin-top:.6rem; } </style>
+</head>
+<body>
+<h1>Checkout</h1>
+<ol class="steps"><li>Cart</li><li aria-current="step">Payment</li><li>Review</li></ol>
+<form>
+  <h2>Shipping</h2>
+  <label>Full name <input name="ship_name" autocomplete="shipping name"></label>
+  <label>Email <input name="email" type="email" autocomplete="email"></label>
+  <label>Address <input name="ship_addr" autocomplete="shipping street-address"></label>
+  <h2>Payment</h2>
+  <label>Name on card <input name="ccname" autocomplete="cc-name"></label>
+  <label>Card number <input name="cardnumber" inputmode="numeric" autocomplete="cc-number"></label>
+  <label>Expiry (MM/YY) <input name="exp" placeholder="MM/YY"></label>
+  <label>CVV <input name="cvv" maxlength="4"></label>
+  <label>Account password <input name="pw" type="password"></label>
+  <label>Enter the code shown (captcha) <input name="captcha"></label>
+  <button type="submit">Place order</button>
+  <button type="button">Cancel order</button>
+</form>
+</body>
+</html>

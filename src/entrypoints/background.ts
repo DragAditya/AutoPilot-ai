@@ -1,5 +1,9 @@
 import { defineBackground } from 'wxt/utils/define-background';
+import { startWorker } from '@/agent/worker';
 
-export default defineBackground(() => {
-  // Wired up in src/agent/worker.ts once the agent layer lands.
+export default defineBackground({
+  type: 'module',
+  main() {
+    startWorker();
+  },
 });

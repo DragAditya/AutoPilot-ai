@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Create your account</title>
+<style> body { font-family: system-ui, sans-serif; max-width: 520px; margin: 2rem auto; } label { display:block; margin:.6rem 0; } </style>
+</head>
+<body>
+<h1>Register</h1>
+<div id="root">
+  <form>
+    <label for="name">Full name</label><input id="name" name="name">
+    <label for="email">Email</label><input id="email" name="email" type="email">
+    <label for="phone">Phone</label><input id="phone" name="phone" type="tel">
+    <button type="button" id="signup">Sign up</button>
+  </form>
+  <pre id="state"></pre>
+</div>
+<script>
+  // A miniature of how React controlled inputs behave:
+  //  - the DOM always shows `state` (re-rendered on every input and blur);
+  //  - an instance-level value property tracks the last value written through
+  //    `el.value = ...`, and an input event whose DOM value equals the tracked
+  //    value is ignored. So `el.value = x; dispatch('input')` is lost on the
+  //    next render, while a prototype-setter write followed by an input event
+  //    updates state.
+  (function () {
+    var desc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    var state = { name: '', email: '', phone: '' };
+    var inputs = Array.prototype.slice.call(document.querySelectorAll('#root input'));
+    function format(name, v) {
+      if (name !== 'phone') return v;
+      var d = v.replace(/\D/g, '');
+      return d.length === 10 ? d.slice(0, 5) + ' ' + d.slice(5) : v;
+    }
+    inputs.forEach(function (input) {
+      var tracked = desc.get.call(input);
+      Object.defineProperty(input, 'value', {
+        configurable: true,
+        get: function () { return desc.get.call(this); },
+        set: function (v) { tracked = String(v); desc.set.call(this, v); }
+      });
+      input.__tracker = { get: function () { return tracked; }, set: function (v) { tracked = v; } };
+    });
+    function render() {
+      inputs.forEach(function (input) {
+        var v = state[input.name];
+        desc.set.call(input, v);
+        input.__tracker.set(v);
+      });
+      document.getElementById('state').textContent = JSON.stringify(state);
+    }
+    document.addEventListener('input', function (e) {
+      var t = e.target;
+      if (!t.__tracker) return;
+      var actual = desc.get.call(t);
+      if (actual === t.__tracker.get()) return; // no change detected: event dropped
+      state[t.name] = format(t.name, actual);
+      render();
+    }, true);
+    document.addEventListener('focusout', render, true);
+    document.addEventListener('change', render, true);
+    window.__reactState = state;
+    window.__reactRender = render;
+    render();
+  })();
+</script>
+</body>
+</html>
