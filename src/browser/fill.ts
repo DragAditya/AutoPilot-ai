@@ -6,7 +6,7 @@
  * (React, Vue, Angular) that silently revert are therefore reported as
  * failures instead of false successes.
  */
-import { allElements, ariaOptions, elementForRef, fieldState, isDisabled, isReadOnly, isVisible, labelOf, radioGroupOf, readValue } from './perception';
+import { allElements, ariaOptions, elementForRef, fieldState, isDisabled, isReadOnly, isVisible, labelOf, optionLabel, radioGroupOf, readValue } from './perception';
 import { pickOption, squashText, type FieldOption, type FillInstruction, type FillOutcome } from './protocol';
 
 /** Time given to frameworks to re-render before reading a control back. */
@@ -180,7 +180,7 @@ async function fillRadio(el: HTMLInputElement, value: string): Promise<string | 
 async function fillAriaRadioGroup(el: Element, value: string): Promise<string | null> {
   const items = Array.from(el.querySelectorAll('[role=radio]')).filter((i) => i.getAttribute('aria-disabled') !== 'true');
   const options: FieldOption[] = items.map((i) => {
-    const label = labelOf(i) || (i.textContent ?? '').trim();
+    const label = optionLabel(i);
     return { value: i.getAttribute('data-value') ?? label, label };
   });
   const p = pickOption(options, value);
@@ -237,10 +237,6 @@ function visibleOptions(el: Element, input: Element | null): Element[] {
   return [...new Set(pool)].filter((o) => o.getAttribute('aria-disabled') !== 'true' && isVisible(o));
 }
 
-function optionText(o: Element): string {
-  return (o.getAttribute('aria-label') ?? o.textContent ?? '').replace(/\s+/g, ' ').trim();
-}
-
 async function fillCombobox(el: Element, value: string): Promise<string | null> {
   const input = el instanceof HTMLInputElement ? el : el.querySelector('input');
   const isListbox = el.getAttribute('role') === 'listbox';
@@ -260,7 +256,7 @@ async function fillCombobox(el: Element, value: string): Promise<string | null> 
     await sleep(50);
     const opts = visibleOptions(el, input);
     if (opts.length) {
-      const labels = opts.map((o) => ({ value: o.getAttribute('data-value') ?? optionText(o), label: optionText(o) }));
+      const labels = opts.map((o) => ({ value: o.getAttribute('data-value') ?? optionLabel(o), label: optionLabel(o) }));
       const p = pickOption(labels, value);
       if (p) choice = opts[labels.indexOf(p)];
       // Options are present but none fit: waiting longer will not help.
@@ -276,7 +272,7 @@ async function fillCombobox(el: Element, value: string): Promise<string | null> 
     input?.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, composed: true, key: 'Escape' }));
     return 'no_matching_option';
   }
-  const chosen = optionText(choice);
+  const chosen = optionLabel(choice);
   clickLikeUser(choice);
   await sleep(SETTLE_MS * 2);
   const now = readValue(el);

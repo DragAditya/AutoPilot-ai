@@ -5,6 +5,7 @@ import type { Settings } from '@/core/settings';
 import { errorMessage, normaliseHostname } from '@/ui/format';
 import { type SettingsUpdate, useSettings } from '@/ui/hooks';
 import { Button, Card, ConfirmDialog, Field, IconButton, Input, Notice, PageHeader, RadioGroup, Section, Spinner, Toggle, useToast } from '@/ui/kit';
+import { SyncSection } from './SyncSection';
 
 const DELETE_PHRASE = 'delete everything';
 
@@ -84,6 +85,8 @@ export function SettingsPage() {
           />
         </div>
       </Section>
+
+      <SyncSection />
 
       <DangerZone />
     </>

@@ -180,7 +180,8 @@ export function textOf(node: Node, limit = 400): string {
     }
     if (n.nodeType !== 1) return;
     const el = n as Element;
-    if (CONTROL_TAGS.has(el.tagName) || el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true') return;
+    // The node asked about is always read (a <button>'s own text); nested controls are not.
+    if (n !== node && (CONTROL_TAGS.has(el.tagName) || el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true')) return;
     if (/^(BR|P|DIV|LI)$/.test(el.tagName)) out += ' ';
     for (const c of Array.from(el.childNodes)) visit(c);
   };
@@ -381,7 +382,8 @@ export function radioGroupOf(el: Element): HTMLInputElement[] {
   return el instanceof HTMLInputElement && el.type === 'radio' ? radioGroupMembers(el) : [];
 }
 
-function optionLabel(el: Element): string {
+/** Own label of an ARIA option or radio item: aria-label, else its text. */
+export function optionLabel(el: Element): string {
   return cleanLabel(el.getAttribute('aria-label') ?? '') || cleanLabel(textOf(el));
 }
 
@@ -639,15 +641,19 @@ function buildRadioGroup(radios: HTMLInputElement[], frame: string, includeHidde
   const first = usable[0]!;
   const container = commonAncestor(usable);
   let label = '';
+  // Nearest grouping wins: an ARIA group around just these radios, then a
+  // fieldset that holds nothing but them, then text before the container.
+  const group = first.closest('[role=radiogroup],[role=group]');
+  if (group && usable.every((r) => group.contains(r))) label = cleanLabel(labelledBy(group) || (group.getAttribute('aria-label') ?? ''));
   let fieldset: Element | null = null;
   const fs = first.closest('fieldset');
   if (fs && usable.every((r) => fs.contains(r))) {
     fieldset = fs;
+    const others = Array.from(fs.querySelectorAll('input:not([type=hidden]),select,textarea')).filter((c) => !usable.includes(c as HTMLInputElement));
     const legend = fs.querySelector(':scope > legend');
-    label = legend ? cleanLabel(textOf(legend)) : '';
+    if (!label && !others.length && legend) label = cleanLabel(textOf(legend));
+    if (others.length) fieldset = null; // the legend names a larger section, so it is the group instead
   }
-  const rg = first.closest('[role=radiogroup]');
-  if (!label && rg) label = cleanLabel(labelledBy(rg) || (rg.getAttribute('aria-label') ?? ''));
   if (!label && container) label = cleanLabel(labelledBy(container) || container.getAttribute('aria-label') || precedingText(container));
   if (!label) label = humanise(first.name || first.id);
   const field: FieldInfo = {
@@ -664,8 +670,8 @@ function buildRadioGroup(radios: HTMLInputElement[], frame: string, includeHidde
     visible: anyVisible,
     frame,
   };
-  const group = resolveGroup(container ?? first, fieldset);
-  if (group && group !== label) field.group = group;
+  const section = resolveGroup(container ?? first, fieldset);
+  if (section && section !== label) field.group = section;
   return field;
 }
 
@@ -928,6 +934,11 @@ export function snapshotForm(root: Document = document, opts: SnapshotOptions = 
   return snapshot;
 }
 
+function quickVisible(el: Element): boolean {
+  const check = (el as Element & { checkVisibility?: () => boolean }).checkVisibility;
+  return typeof check === 'function' ? check.call(el) : true;
+}
+
 const QUICK_SELECTOR =
   'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=reset]):not([type=image]),textarea,select,[contenteditable=""],[contenteditable="true"],[role=combobox],[role=radiogroup],[role=listbox]';
 
@@ -941,8 +952,12 @@ export function countFillable(doc: Document = document): { count: number; key: s
   const ids: string[] = [];
   for (const el of Array.from(doc.querySelectorAll(QUICK_SELECTOR))) {
     if ((el as HTMLInputElement).disabled) continue;
-    const check = (el as Element & { checkVisibility?: () => boolean }).checkVisibility;
-    if (typeof check === 'function' && !check.call(el) && !(el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox'))) continue;
+    if (!quickVisible(el)) {
+      // Custom-styled toggles hide the native input behind a visible label.
+      const toggle = el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox');
+      const label = toggle ? (el.labels?.[0] ?? el.closest('label')) : null;
+      if (!label || !quickVisible(label)) continue;
+    }
     if (el instanceof HTMLInputElement && el.type === 'radio') {
       if (seenRadio.has(el.name)) continue;
       seenRadio.add(el.name);

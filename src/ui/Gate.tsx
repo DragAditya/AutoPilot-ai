@@ -22,6 +22,12 @@ export function Gate({ children, compact = false }: { children: ReactNode; compa
     if (status === 'locked') forgetAllStores();
   }, [status]);
 
+  // A device set up from a backup file: bring the data in right after the first unlock.
+  useEffect(() => {
+    if (status !== 'unlocked') return;
+    void import('@/sync/restore').then((m) => m.finishPendingRestore()).catch(() => undefined);
+  }, [status]);
+
   const finish = async () => {
     await updateSettings({ onboarded: true });
     setPendingKey(null);
@@ -127,8 +133,8 @@ function SetupForm({ onCreated, onCreating, compact }: { onCreated: (key: string
         title="Set up your vault"
         body={
           <p>
-            Everything AutoPilot remembers for you is encrypted on this device with a passphrase only you know. It is never sent anywhere, and
-            AutoPilot cannot reset it for you. If you forget it, the recovery key on the next screen is the only way back in.
+            Everything AutoPilot remembers for you is encrypted on this device with a passphrase only you know. It stays on this device unless you turn on
+            encrypted backup, and AutoPilot cannot reset it for you. If you forget it, the recovery key on the next screen is the only way back in.
           </p>
         }
       />
@@ -148,8 +154,36 @@ function SetupForm({ onCreated, onCreating, compact }: { onCreated: (key: string
         <Button type="submit" variant="primary" disabled={!ready} loading={busy} className="w-full">
           {busy ? 'Creating vault' : 'Create vault'}
         </Button>
+        <RestoreFromBackup onError={setError} />
       </div>
     </form>
+  );
+}
+
+/** For a second device: start from an encrypted backup file instead of an empty vault. */
+function RestoreFromBackup({ onError }: { onError: (message: string) => void }) {
+  const [busy, setBusy] = useState(false);
+  const pick = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 80 * 1024 * 1024) return onError('That file is too large to be an AutoPilot backup.');
+    setBusy(true);
+    onError('');
+    try {
+      const { beginRestore } = await import('@/sync/restore');
+      await beginRestore(await file.text());
+    } catch (err) {
+      onError(errorMessage(err, 'That backup could not be used.'));
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="border-t border-line pt-4 text-[13px] leading-[1.55] text-ink-soft">
+      <p>Already use AutoPilot on another device? Start from a backup file instead. You will unlock it with the same passphrase or recovery key.</p>
+      <label className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-md border border-line-strong px-3 py-1.5 text-[13px] font-medium text-ink transition-colors duration-150 hover:bg-raised focus-within:outline focus-within:outline-2 focus-within:outline-accent">
+        <input type="file" accept=".autopilot,.json,application/json" className="sr-only" disabled={busy} onChange={(e) => void pick(e.target.files?.[0])} />
+        {busy ? 'Reading backup' : 'Restore from a backup file'}
+      </label>
+    </div>
   );
 }
 

@@ -50,7 +50,9 @@
       });
       document.getElementById('state').textContent = JSON.stringify(state);
     }
-    document.addEventListener('input', function (e) {
+    // Like React 17+, listeners live on the root container, not the document.
+    var root = document.getElementById('root');
+    root.addEventListener('input', function (e) {
       var t = e.target;
       if (!t.__tracker) return;
       var actual = desc.get.call(t);
@@ -58,8 +60,8 @@
       state[t.name] = format(t.name, actual);
       render();
     }, true);
-    document.addEventListener('focusout', render, true);
-    document.addEventListener('change', render, true);
+    root.addEventListener('focusout', render, true);
+    root.addEventListener('change', render, true);
     window.__reactState = state;
     window.__reactRender = render;
     render();

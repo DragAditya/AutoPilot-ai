@@ -81,9 +81,11 @@ export function SecurityPage() {
       <Section title="Sync and backup">
         <Card>
           <p className="text-[13px] leading-[1.55] text-ink-soft">
-            Google Drive sync will be set up from Settings once the sync engine is finished. It is not part of this build yet, so there is no sync
-            status to show here. Until then, everything stays on this device only, which also means there is no backup if this browser profile is
-            lost.
+            You can download an encrypted backup file or keep an encrypted copy in your own Google Drive. Either way the data is locked on this device
+            first, and only your passphrase or recovery key can open it. Sync is off until you connect it.{' '}
+            <a href="#/settings" className="text-accent underline underline-offset-2">
+              Set up backup and sync in Settings
+            </a>
           </p>
         </Card>
       </Section>
