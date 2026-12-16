@@ -2,7 +2,7 @@ import { defineContentScript } from 'wxt/utils/define-content-script';
 import { clickRef, highlight, scrollToRef } from '@/browser/actions';
 import { hideChip, showChip } from '@/browser/chip';
 import { fillFields, uploadFile } from '@/browser/fill';
-import { countFillable, outlinePage, readPageText, snapshotForm } from '@/browser/perception';
+import { countFillable, outlinePage, readPageText, screenMarks, snapshotForm } from '@/browser/perception';
 import type { FromContent, ToContent } from '@/browser/protocol';
 
 /**
@@ -62,6 +62,8 @@ async function handle(msg: ToContent): Promise<unknown> {
       return readPageText(Math.max(0, Math.min(MAX_READ_CHARS, Number(msg.maxChars) || 0)));
     case 'outline':
       return outlinePage();
+    case 'marks':
+      return screenMarks();
     case 'highlight':
       return highlight(Array.isArray(msg.refs) ? msg.refs : []);
     case 'chip':

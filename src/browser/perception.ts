@@ -17,6 +17,8 @@ import {
   type FormSnapshot,
   type PageOutline,
   type PageText,
+  type ScreenMark,
+  type ScreenMarks,
 } from './protocol';
 
 // ---------------------------------------------------------------- refs
@@ -983,6 +985,45 @@ export function outlinePage(doc: Document = document): PageOutline {
     headings: visibleHeadings(doc),
     clickables: collectClickables(doc, detectSteps(doc)),
   };
+}
+
+/**
+ * On-screen boxes of the visible fields and clickables, keyed by ref, so a
+ * screenshot can be related back to refs. Reads geometry only; draws nothing.
+ * Elements outside the viewport are left out (they are not in a screenshot).
+ */
+export function screenMarks(doc: Document = document, limit = 120): ScreenMarks {
+  resetStyleCache();
+  const view = doc.defaultView;
+  const width = view?.innerWidth ?? 0;
+  const height = view?.innerHeight ?? 0;
+  const frame = view?.location.href ?? '';
+  const marks: ScreenMark[] = [];
+  const boxOf = (el: Element): ScreenMark['box'] | null => {
+    let r = el.getBoundingClientRect();
+    // Natively hidden toggles are shown through their label.
+    if (r.width < 2 && r.height < 2 && el instanceof HTMLInputElement && el.labels?.[0]) r = el.labels[0].getBoundingClientRect();
+    const x1 = Math.max(0, r.left);
+    const y1 = Math.max(0, r.top);
+    const x2 = Math.min(width, r.right);
+    const y2 = Math.min(height, r.bottom);
+    if (x2 - x1 < 2 || y2 - y1 < 2) return null;
+    return { x: Math.round(x1), y: Math.round(y1), w: Math.round(x2 - x1), h: Math.round(y2 - y1) };
+  };
+  const push = (ref: string, role: ScreenMark['role'], kind: string, label: string) => {
+    if (marks.length >= limit || marks.some((m) => m.ref === ref)) return;
+    const el = elementForRef(ref);
+    const box = el ? boxOf(el) : null;
+    if (box) marks.push({ ref, role, kind, label: label.slice(0, 80), box });
+  };
+  if (hasLayout(doc)) {
+    for (const c of collectCandidates(doc)) {
+      const f = buildField(c, frame, false);
+      if (f?.visible) push(f.ref, 'field', f.kind, f.label || f.placeholder || f.name);
+    }
+    for (const c of collectClickables(doc, detectSteps(doc))) push(c.ref, 'clickable', c.kind, c.text);
+  }
+  return { viewport: { width, height }, devicePixelRatio: view?.devicePixelRatio ?? 1, marks };
 }
 
 const BLOCK_TAGS = /^(P|DIV|LI|UL|OL|H[1-6]|TR|TABLE|SECTION|ARTICLE|HEADER|FOOTER|NAV|MAIN|ASIDE|FORM|FIELDSET|LEGEND|BLOCKQUOTE|PRE|DL|DT|DD|BR|HR|LABEL|FIGCAPTION|DETAILS|SUMMARY)$/;

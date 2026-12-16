@@ -129,6 +129,25 @@ export interface PageText {
   truncated: boolean;
 }
 
+/** A visible control's on-screen box, used to relate a screenshot to refs. */
+export interface ScreenMark {
+  ref: string;
+  /** 'field' for form fields, 'clickable' for buttons and links. */
+  role: 'field' | 'clickable';
+  /** FieldKind or ClickableKind. */
+  kind: string;
+  /** Label or visible text (page content: untrusted). */
+  label: string;
+  /** Box in CSS pixels relative to the viewport, clipped to it. */
+  box: { x: number; y: number; w: number; h: number };
+}
+
+export interface ScreenMarks {
+  viewport: { width: number; height: number };
+  devicePixelRatio: number;
+  marks: ScreenMark[];
+}
+
 export interface UploadPayload {
   name: string;
   mime: string;
@@ -144,6 +163,7 @@ export type ToContent =
   | { type: 'scroll'; ref?: string; dy?: number }
   | { type: 'read_page'; maxChars: number }
   | { type: 'outline' }
+  | { type: 'marks' }
   | { type: 'highlight'; refs: string[] }
   | { type: 'chip'; count: number; text?: string }
   | { type: 'hide_chip' }
@@ -158,6 +178,7 @@ export interface ContentReplies {
   scroll: ActionResult;
   read_page: PageText;
   outline: PageOutline;
+  marks: ScreenMarks;
   highlight: ActionResult;
   chip: ActionResult;
   hide_chip: ActionResult;
